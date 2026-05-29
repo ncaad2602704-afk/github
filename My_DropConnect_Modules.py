@@ -111,9 +111,6 @@ class DropConnect_SharedMask(nn.Module): ## Applied same random mask to all inpu
         # print(f'bias mask size: {self.mask_bias.size() }')
 
     def reset_parameters(self) -> None:
-        # Setting a=sqrt(5) in kaiming_uniform is the same as initializing with
-        # uniform(-1/sqrt(in_features), 1/sqrt(in_features)). For details, see
-        # https://github.com/pytorch/pytorch/issues/57109
         init.kaiming_uniform_(self.weight, a=math.sqrt(5))
         if self.bias is not None:
             fan_in, _ = init._calculate_fan_in_and_fan_out(self.weight)
@@ -245,10 +242,6 @@ class DropInputConnect(nn.Module):     ## Applied random mask to individual inpu
         print(f'bias size: {self.bias.size() }')
 
     def reset_parameters(self) -> None:
-        # torch.manual_seed(30) 
-        # Setting a=sqrt(5) in kaiming_uniform is the same as initializing with 
-        # uniform(-1/sqrt(in_features), 1/sqrt(in_features)). For details, see
-        # https://github.com/pytorch/pytorch/issues/57109
         init.kaiming_uniform_(self.weight, a=math.sqrt(5))
         if self.bias is not None:
             fan_in, _ = init._calculate_fan_in_and_fan_out(self.weight)
@@ -267,10 +260,6 @@ class DropInputConnect(nn.Module):     ## Applied random mask to individual inpu
                 self.mask_weight = generate_tensor_with_random_column_values(self.weight.size()[0], self.weight.size()[1], num_zeros).to(input.device)/(1 - pp)
                 # print(self.mask_weight)
                 if self.bias is not None:
-                    # mask_bias_tensor = torch.rand_like(self.bias, dtype=self.bias.dtype, device=input.device)
-                    # self.mask_bias = (mask_bias_tensor > self.p).float() / (1 - self.p)
-                    # forward_bias = self.mask_bias * self.bias
-                    # output[k] = F.linear(input[k], self.weight*self.mask_weight, forward_bias)
                     output[k] = F.linear(input[k], self.weight*self.mask_weight, self.mask_bias)
                 else:
                     output[k] = F.linear(input[k], self.weight*self.mask_weight)
